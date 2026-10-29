@@ -7,9 +7,9 @@
 }
 
 body {
-	width: fit-content;
-	min-width: 700px;
-	max-width: 1000px;
+	width: 960px;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .main-card {
@@ -88,7 +88,14 @@ body {
 	left: 0;
 	right: 0;
 	height: 1px;
-	background: linear-gradient(90deg, transparent, var(--accent-pink), var(--accent-purple), var(--accent-blue), transparent);
+	background: linear-gradient(
+		90deg,
+		transparent,
+		var(--accent-pink),
+		var(--accent-purple),
+		var(--accent-blue),
+		transparent
+	);
 	opacity: 0.3;
 }
 
@@ -166,4 +173,99 @@ code {
 	background-clip: text;
 	font-weight: 700;
 	font-family: var(--font-mono);
+}
+
+/* Editor chrome and readable, fully expanded source. */
+.top-accent {
+	z-index: 2;
+}
+.main-card {
+	border-radius: 20px;
+}
+.window-header {
+	padding: 22px 24px;
+	background: var(--bg-card);
+}
+.file-info {
+	font: 11px var(--font-mono);
+	letter-spacing: 1.5px;
+	color: var(--text-secondary);
+}
+.control {
+	width: 9px;
+	height: 9px;
+	box-shadow: none;
+}
+.file-suffix-badge {
+	background: var(--bg-elevated);
+	color: var(--accent-cyan);
+	border: 1px solid var(--border-accent);
+	border-radius: 5px;
+	font-size: 11px;
+	padding: 4px 9px;
+}
+.code-box {
+	padding: 28px 0;
+	background: var(--bg-surface);
+}
+.code-box::before {
+	display: none;
+}
+code {
+	font-size: 14px !important;
+	line-height: 1.9 !important;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.hljs {
+	display: block;
+	padding: 0 24px;
+	color: var(--text-secondary);
+}
+.hljs-ln {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+.hljs-ln-numbers {
+	width: 54px;
+	opacity: 1;
+	padding-left: 0 !important;
+	color: var(--text-muted);
+}
+.hljs-ln-code {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.footer {
+	padding: 18px 24px;
+	background: var(--bg-card);
+	font-size: 11px;
+}
+
+.window-header {
+	background: linear-gradient(#ffffff85, #e7ebf280);
+	padding: 18px 24px;
+}
+.file-suffix-badge {
+	background: #ffffff70;
+	border-color: var(--border-dim);
+	color: #657c9a;
+}
+.red {
+	background: #ff6058;
+}
+.yellow {
+	background: #ffbd2e;
+}
+.green {
+	background: #28c840;
+}
+.control {
+	width: 11px;
+	height: 11px;
+}
+.footer-left span {
+	background: none;
+	-webkit-text-fill-color: #657c9a;
 }

@@ -24,6 +24,7 @@
 		</div>
 
 		<div class="main-card">
+		<div class="mac-titlebar"><div class="mac-controls" aria-hidden="true"><i></i><i></i><i></i></div><span>TRSS — Markdown</span></div>
 			<div class="top-accent"></div>
 			<div class="watermark">DOCS</div>
 
@@ -33,7 +34,7 @@
 					<p>Markdown Renderer</p>
 				</div>
 				<div style="text-align: right">
-					<div class="date-badge" id="date">2026-04-12</div>
+					<div class="date-badge" id="date">—</div>
 					<div class="mode-label">PREVIEW MODE</div>
 				</div>
 			</header>
@@ -51,7 +52,7 @@
 			document.querySelectorAll('pre code').forEach((el) => {
 				hljs.highlightElement(el)
 			})
-			document.getElementById('date').innerText = new Date().toISOString().split('T')[0]
+			document.getElementById('date').innerText = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' })
 		</script>
 	</body>
 </html>

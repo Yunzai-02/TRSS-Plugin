@@ -1,9 +1,10 @@
 @import url(../common/common.css);
+@import url(../SourceCode/codeTheme.css);
 
 body {
-	min-width: 720px;
-	max-width: 900px;
-	width: fit-content;
+	min-width: 0;
+	max-width: 100%;
+	width: 880px;
 }
 
 .main-card {
@@ -108,7 +109,7 @@ body {
 .markdown-body a {
 	color: var(--accent-blue);
 	text-decoration: none;
-	border-bottom: 1px dashed rgba(96, 165, 250, 0.4);
+	border-bottom: 1px dashed var(--border-accent);
 }
 .markdown-body a:hover {
 	color: var(--accent-pink);
@@ -137,7 +138,7 @@ body {
 	color: var(--accent-pink);
 }
 
-.markdown-body input[type="checkbox"] {
+.markdown-body input[type='checkbox'] {
 	accent-color: var(--accent-pink);
 	margin-right: 6px;
 }
@@ -194,7 +195,14 @@ body {
 .markdown-body hr {
 	border: none;
 	height: 1px;
-	background: linear-gradient(90deg, transparent, var(--accent-pink), var(--accent-purple), var(--accent-blue), transparent);
+	background: linear-gradient(
+		90deg,
+		transparent,
+		var(--accent-pink),
+		var(--accent-purple),
+		var(--accent-blue),
+		transparent
+	);
 	margin: 24px 0;
 }
 
@@ -228,4 +236,116 @@ body {
 	max-width: 100%;
 	border-radius: 10px;
 	border: 1px solid var(--border-dim);
+}
+
+/* Reading layout shared with the terminal and source cards. */
+.main-card {
+	padding: 32px 36px;
+}
+.brand h1 {
+	font-size: 24px;
+	letter-spacing: -0.5px;
+}
+.brand h1 span {
+	background: none;
+	-webkit-text-fill-color: var(--accent-cyan);
+}
+.brand p {
+	font-size: 11px;
+	margin-top: 7px;
+}
+.header {
+	padding-bottom: 24px;
+	margin-bottom: 28px;
+}
+.header .date-badge {
+	border-radius: 6px;
+	font-size: 12px;
+	padding: 6px 12px;
+}
+.header .mode-label {
+	font-size: 10px;
+	margin-top: 8px;
+}
+.markdown-body {
+	font-size: 15px;
+	line-height: 1.9;
+	overflow-wrap: anywhere;
+}
+.markdown-body > :first-child {
+	margin-top: 0;
+}
+.markdown-body h1 {
+	background: none;
+	-webkit-text-fill-color: var(--text-primary);
+	font-size: 30px;
+	letter-spacing: -0.8px;
+	border: 0;
+	padding-bottom: 0;
+}
+.markdown-body h2 {
+	font-size: 19px;
+	border-left: 3px solid var(--accent-cyan);
+	margin-top: 26px;
+}
+.markdown-body blockquote {
+	border-radius: 0 10px 10px 0;
+	border-color: var(--accent-cyan);
+	padding: 14px 18px;
+}
+.markdown-body blockquote p:last-child {
+	margin-bottom: 0;
+}
+.markdown-body pre {
+	padding: 20px;
+	background: var(--bg-surface) !important;
+}
+.markdown-body pre::before {
+	display: none;
+}
+.markdown-body pre code {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: 13px;
+}
+.markdown-body table {
+	font-size: 14px;
+	table-layout: fixed;
+}
+.markdown-body th {
+	text-align: left;
+}
+.markdown-body table tr:nth-child(even) {
+	background: #ffffff38;
+}
+.markdown-body img {
+	height: auto;
+}
+@media (max-width: 600px) {
+	.main-card {
+		padding: 22px;
+	}
+	.markdown-body h1 {
+		font-size: 26px;
+	}
+}
+
+.mac-titlebar {
+	margin: -32px -36px 28px;
+}
+.markdown-body blockquote {
+	background: #e4e9f05c;
+	border-color: #aebbcf;
+}
+.markdown-body h2 {
+	border-color: #aebbcf;
+}
+.header .date-badge {
+	background: #ffffff60;
+	border-color: var(--border-dim);
+}
+@media (max-width: 600px) {
+	.mac-titlebar {
+		margin: -22px -22px 24px;
+	}
 }
