@@ -1,58 +1,29 @@
 <!doctype html>
 <html lang="zh-CN">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Markdown Viewer</title>
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css"
-		/>
-		<link rel="stylesheet" href="{{htmlDir}}Markdown.css" />
-	</head>
-	<body {{if background}}class="custom-bg" style="background-image:url('{{background}}')"{{/if}}>
-		<div class="deco-container">
-			<div class="sparkle"></div>
-			<div class="sparkle"></div>
-			<div class="sparkle"></div>
-			<div class="sparkle"></div>
-			<div class="sparkle"></div>
-			<div class="sparkle"></div>
-			<div class="star-deco">&#10022;</div>
-			<div class="star-deco">&#10022;</div>
-			<div class="star-deco">&#10022;</div>
-		</div>
-
-		<div class="main-card">
-		<div class="mac-titlebar"><div class="mac-controls" aria-hidden="true"><i></i><i></i><i></i></div><span>TRSS — Markdown</span></div>
-			<div class="top-accent"></div>
-			<div class="watermark">DOCS</div>
-
-			<header class="header">
-				<div class="brand">
-					<h1>TRSS<span>.DOCS</span></h1>
-					<p>Markdown Renderer</p>
-				</div>
-				<div style="text-align: right">
-					<div class="date-badge" id="date">—</div>
-					<div class="mode-label">PREVIEW MODE</div>
-				</div>
-			</header>
-
-			<article class="markdown-body">{{@Markdown}}</article>
-
-			<footer class="footer">
-				<div>&lt;/&gt; <span class="footer-info">TRSS-Plugin</span></div>
-				<div>Powered by Markdown-It</div>
-			</footer>
-		</div>
-
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-		<script>
-			document.querySelectorAll('pre code').forEach((el) => {
-				hljs.highlightElement(el)
-			})
-			document.getElementById('date').innerText = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' })
-		</script>
-	</body>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Markdown 预览 · TRSS-Plugin</title>
+	<link rel="stylesheet" href="{{htmlDir}}Markdown.css" />
+</head>
+<body {{if background}}class="custom-bg" style="background-image:url('{{background}}')"{{/if}}>
+	<main class="capture">
+		<header class="capture-header">
+			<div>
+				<div class="capture-brand">TRSS-Plugin</div>
+				<h1>Markdown 预览</h1>
+			</div>
+			<time class="capture-meta" id="date"></time>
+		</header>
+		<article class="surface markdown-body">{{@Markdown}}</article>
+	</main>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+	<script>
+		document.getElementById('date').textContent =
+			new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+		if (window.hljs) {
+			document.querySelectorAll('pre code').forEach((code) => hljs.highlightElement(code));
+		}
+	</script>
+</body>
 </html>
