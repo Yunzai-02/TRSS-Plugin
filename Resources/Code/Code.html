@@ -13,14 +13,14 @@
 				<div class="capture-brand">TRSS-Plugin</div>
 				<h1>命令输出</h1>
 			</div>
-			<time class="capture-meta" id="current-time"></time>
+			<time class="capture-meta">{{currentTime}} UTC+8</time>
 		</header>
 		{{if cmd}}
 		<section class="terminal-section">
 			<h2 class="section-label">命令</h2>
 			<div class="surface command">
 				<span aria-hidden="true">$</span>
-				<span class="command-text">{{@cmd}}</span>
+				<span class="command-text">{{cmd}}</span>
 			</div>
 		</section>
 		{{/if}}
@@ -29,9 +29,5 @@
 			<pre class="surface output">{{@Code}}</pre>
 		</section>
 	</main>
-	<script>
-		document.getElementById('current-time').textContent =
-			new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false }) + ' UTC+8';
-	</script>
 </body>
 </html>

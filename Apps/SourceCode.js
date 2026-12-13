@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import File from '../Model/file.js'
 import config from '../Model/config.js'
+import { renderSource } from '../Model/staticCode.js'
 import path from 'path'
 import puppeteer from '../../../lib/puppeteer/puppeteer.js'
 
@@ -43,7 +44,7 @@ export class SourceCode extends plugin {
 			await this.reply('文件不存在', true)
 			return false
 		}
-		let fData = await fs.readFile(scFile, 'utf-8')
+		let fData = (await fs.readFile(scFile, 'utf-8')).replace(/\r\n?/g, '\n').replace(/\n$/, '')
 		const rows = this.e.msg.match(/sc(\d+~\d+)/)?.[1]?.split('~')
 		if (rows) {
 			fData = fData
@@ -51,21 +52,14 @@ export class SourceCode extends plugin {
 				.slice(rows[0] - 1, rows[1])
 				.join('\n')
 		}
-		console.log(fData)
-		const SourceCode = fData
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;')
-			.replace(/ /g, '&nbsp;')
+		const lnStart = Number(rows?.[0]) || 1
 		const fileSuffix = path.extname(scFile).slice(1)
 		const img = await puppeteer.screenshots('SourceCode', {
 			tplFile,
 			htmlDir,
-			SourceCode,
+			SourceCode: renderSource(fData, fileSuffix, lnStart),
 			fileSuffix,
-			lnStart: (rows && rows[0]) || 1,
+			lnStart,
 			background: config.background || '',
 			multiPageHeight: 20000
 		})

@@ -22,7 +22,14 @@ if (process.platform == 'win32') {
 } else if (process.env.SHELL?.endsWith('/bash'))
 	prompt = (cmd) => [`"$0" -ic 'echo "\${PS1@P}"';${cmd}`, { shell: process.env.SHELL }]
 
-const background = config.background || ''
+function codeTemplate() {
+	return {
+		tplFile,
+		htmlDir,
+		background: config.background || '',
+		currentTime: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false })
+	}
+}
 
 export class RemoteCommand extends plugin {
 	constructor() {
@@ -111,12 +118,10 @@ export class RemoteCommand extends plugin {
 
 		Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
 		const img = await puppeteer.screenshots('Code', {
-			tplFile,
-			htmlDir,
+			...codeTemplate(),
 			Code,
 			multiPageHeight: 20000,
-			cmd: cmd,
-			background
+			cmd
 		})
 		return this.reply(img, true)
 	}
@@ -146,7 +151,7 @@ export class RemoteCommand extends plugin {
 
 		Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
 		Code = inspectCmd(hljs.highlight(cmd, { language: langCmd }).value, Code)
-		const img = await puppeteer.screenshot('Code', { tplFile, htmlDir, Code, cmd: cmd, background })
+		const img = await puppeteer.screenshot('Code', { ...codeTemplate(), Code, cmd })
 		return this.reply(img, true)
 	}
 
@@ -169,7 +174,7 @@ export class RemoteCommand extends plugin {
 
 		if (Code.length) {
 			Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
-			const img = await puppeteer.screenshot('Code', { tplFile, htmlDir, Code, background })
+			const img = await puppeteer.screenshot('Code', { ...codeTemplate(), Code })
 			this.reply(img, true)
 		}
 		return rets

@@ -14,13 +14,7 @@ body {
 	tab-size: 4;
 }
 
-.source > code {
-	display: block;
-	padding: 0 14px;
-}
-
-.source > code:has(.hljs-ln) { padding: 0; }
-.source .hljs-ln { width: 100%; border-collapse: collapse; }
+.source .hljs-ln { font-family: var(--mono); width: 100%; border-collapse: collapse; }
 .source .hljs-ln td { padding: 0; vertical-align: top; }
 
 .source .hljs-ln td.hljs-ln-numbers {

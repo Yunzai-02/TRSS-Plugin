@@ -13,17 +13,9 @@
 				<div class="capture-brand">TRSS-Plugin</div>
 				<h1>Markdown 预览</h1>
 			</div>
-			<time class="capture-meta" id="date"></time>
+			<time class="capture-meta">{{date}}</time>
 		</header>
 		<article class="surface markdown-body">{{@Markdown}}</article>
 	</main>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-	<script>
-		document.getElementById('date').textContent =
-			new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
-		if (window.hljs) {
-			document.querySelectorAll('pre code').forEach((code) => hljs.highlightElement(code));
-		}
-	</script>
 </body>
 </html>

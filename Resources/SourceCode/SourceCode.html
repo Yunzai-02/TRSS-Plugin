@@ -15,18 +15,7 @@
 			</div>
 			<span class="capture-meta">{{if fileSuffix}}{{fileSuffix}} · {{/if}}起始行 {{lnStart}}</span>
 		</header>
-		<pre class="surface source"><code data-ln-start-from="{{lnStart}}">{{@SourceCode}}</code></pre>
+		<div class="surface source hljs">{{@SourceCode}}</div>
 	</main>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
-	<script>
-		const code = document.querySelector('.source code');
-		const suffix = '{{fileSuffix}}';
-		if (window.hljs) {
-			if (hljs.getLanguage(suffix)) code.classList.add('language-' + suffix);
-			hljs.highlightElement(code);
-			hljs.lineNumbersBlock?.(code);
-		}
-	</script>
 </body>
 </html>

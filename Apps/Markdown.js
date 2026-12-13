@@ -2,8 +2,7 @@ import fs from 'node:fs/promises'
 import File from '../Model/file.js'
 import config from '../Model/config.js'
 import puppeteer from '../../../lib/puppeteer/puppeteer.js'
-import MarkdownIt from 'markdown-it'
-const md = new MarkdownIt({ html: true })
+import { markdown as md } from '../Model/staticCode.js'
 
 const htmlDir = `${process.cwd()}/plugins/TRSS-Plugin/Resources/Markdown/`
 const tplFile = `${htmlDir}Markdown.html`
@@ -50,6 +49,7 @@ export class Markdown extends plugin {
 			tplFile,
 			htmlDir,
 			Markdown,
+			date: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }),
 			background: config.background || '',
 			pageGotoParams: {
 				waitUntil: 'networkidle2'
