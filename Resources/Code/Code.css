@@ -1,22 +1,183 @@
 @import url(../common/common.css);
 @import url(../SourceCode/codeTheme.css);
 
-.terminal-section + .terminal-section { margin-top: 20px; }
-.section-label { margin: 0 0 8px; }
-
-.command, .output {
-	padding: 14px 16px;
-	font: 15px/1.7 var(--mono);
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
+body {
+	--capture-width: 920px;
+	--accent: #34d399;
+	--accent-secondary: #22d3ee;
+	--accent-tertiary: #818cf8;
+	--accent-rgb: 52, 211, 153;
+	--accent-2-rgb: 34, 211, 238;
 }
 
-.command {
+body.is-error {
+	--accent: #fb7185;
+	--accent-secondary: #f43f5e;
+	--accent-tertiary: #fbbf24;
+	--accent-rgb: 251, 113, 133;
+	--accent-2-rgb: 244, 63, 94;
+}
+
+.term-block + .term-block {
+	margin-top: 18px;
+}
+
+.block-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 9px;
+	padding: 0 2px;
+}
+
+.block-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font: 700 11px/1.2 var(--mono);
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.tag-bar {
+	width: 14px;
+	height: 2px;
+	border-radius: 2px;
+	background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+	box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.65);
+}
+
+.block-hint {
+	font: 600 10px/1.2 var(--mono);
+	letter-spacing: 1.4px;
+	color: var(--text-faint);
+}
+
+/* 命令输入舱 */
+.cmd-surface {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
-	gap: 12px;
-	border-left: 3px solid var(--accent);
+	align-items: start;
+	gap: 13px;
+	padding: 15px 18px;
+	background:
+		linear-gradient(90deg, rgba(var(--accent-rgb), 0.09) 0%, rgba(16, 22, 38, 0.7) 35%, var(--bg-surface) 100%);
+	border-color: rgba(var(--accent-rgb), 0.28);
+	box-shadow:
+		inset 3px 0 0 var(--accent),
+		0 8px 20px -8px rgba(0, 0, 0, 0.65);
 }
 
-.command > :first-child { color: var(--accent); }
-.output { min-height: 64px; }
+body.custom-bg .cmd-surface {
+	background:
+		linear-gradient(90deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(12, 17, 30, 0.54) 40%, rgba(7, 10, 19, 0.58) 100%);
+	border-color: rgba(var(--accent-rgb), 0.34);
+}
+
+.cmd-prompt {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 8px;
+	border-radius: 6px;
+	background: rgba(var(--accent-rgb), 0.14);
+	border: 1px solid rgba(var(--accent-rgb), 0.34);
+	color: var(--accent);
+	font: 700 13px/1.45 var(--mono);
+	user-select: none;
+}
+
+.cmd-code {
+	font: 600 14.5px/1.6 var(--mono);
+	color: var(--text-strong);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	padding-top: 1px;
+}
+
+/* 管道分隔器 */
+.stream-divider {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 16px 0;
+	color: var(--text-faint);
+	font: 700 9.5px/1 var(--mono);
+	letter-spacing: 2px;
+}
+
+.stream-line {
+	flex: 1;
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		rgba(var(--accent-rgb), 0.32),
+		rgba(var(--accent-2-rgb), 0.24),
+		transparent
+	);
+}
+
+.stream-node {
+	color: var(--accent);
+	font-size: 8px;
+	opacity: 0.75;
+}
+
+.stream-text {
+	color: var(--text-muted);
+}
+
+/* 输出流视窗 */
+.output-surface {
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, transparent 48px),
+		#070a12;
+	border-color: rgba(148, 163, 184, 0.16);
+}
+
+.output-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 9px 16px;
+	background: rgba(15, 23, 42, 0.65);
+	border-bottom: 1px solid var(--border-hairline);
+	font: 600 10.5px/1.2 var(--mono);
+	letter-spacing: 1.2px;
+	color: var(--text-muted);
+}
+
+body.custom-bg .output-toolbar {
+	background: rgba(15, 23, 42, 0.42);
+}
+
+.toolbar-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text-secondary);
+}
+
+.toolbar-led {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 0 8px var(--accent);
+}
+
+.toolbar-meta {
+	color: var(--text-faint);
+}
+
+.output-stream {
+	padding: 16px 18px;
+	min-height: 72px;
+	font: 400 14px/1.72 var(--mono);
+	color: var(--text-primary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	tab-size: 4;
+}

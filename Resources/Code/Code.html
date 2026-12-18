@@ -3,31 +3,144 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>命令输出 · TRSS-Plugin</title>
+	<title>远程终端 · TRSS-Plugin</title>
 	<link rel="stylesheet" href="{{htmlDir}}Code.css" />
 </head>
-<body {{if background}}class="custom-bg" style="background-image:url('{{background}}')"{{/if}}>
-	<main class="capture">
-		<header class="capture-header">
-			<div>
-				<div class="capture-brand">TRSS-Plugin</div>
-				<h1>命令输出</h1>
+<body class="{{if background}}custom-bg {{/if}}{{if hasError}}is-error{{/if}}" {{if background}}style="background-image:url('{{background}}')"{{/if}}>
+	<main class="holo-shell">
+		<div class="holo-beam"></div>
+		<span class="corner-tick tl"></span>
+		<span class="corner-tick tr"></span>
+		<span class="corner-tick bl"></span>
+		<span class="corner-tick br"></span>
+
+		<!-- 顶部机甲窗口控制栏 -->
+		<header class="window-bar">
+			<div class="window-left">
+				<div class="traffic-lights">
+					<span class="traffic-dot close"></span>
+					<span class="traffic-dot minimize"></span>
+					<span class="traffic-dot expand"></span>
+				</div>
+				<span class="divider-v"></span>
+				<div class="window-breadcrumb">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<polyline points="4 17 10 11 4 5"></polyline>
+						<line x1="12" y1="19" x2="20" y2="19"></line>
+					</svg>
+					<span class="crumb-root">TRSS-CONSOLE</span>
+					<span class="crumb-sep">/</span>
+					<span class="crumb-current">{{hostLabel || 'MASTER-NODE'}}</span>
+				</div>
 			</div>
-			<time class="capture-meta">{{currentTime}} UTC+8</time>
+			<div class="window-right">
+				<span class="hud-pill accent">{{modeBadge || 'SHELL'}}</span>
+				{{if hasError}}
+				<span class="hud-pill error"><span class="pulse-dot"></span>FAULT · ERR</span>
+				{{else}}
+				<span class="hud-pill live"><span class="pulse-dot"></span>EXIT · OK</span>
+				{{/if}}
+			</div>
 		</header>
-		{{if cmd}}
-		<section class="terminal-section">
-			<h2 class="section-label">命令</h2>
-			<div class="surface command">
-				<span aria-hidden="true">$</span>
-				<span class="command-text">{{cmd}}</span>
+
+		<!-- 英雄遥测横幅 -->
+		<section class="hero-banner">
+			<div class="hero-watermark">{{if hasError}}ERR!{{else}}EXEC{{/if}}</div>
+			<div class="hero-identity">
+				<div class="hero-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<rect x="2" y="3" width="20" height="18" rx="3"></rect>
+						<polyline points="7 15 11 11 7 7"></polyline>
+						<line x1="13" y1="15" x2="17" y2="15"></line>
+					</svg>
+				</div>
+				<div class="hero-titles">
+					<div class="hero-eyebrow">{{modeEyebrow || 'TRSS · REMOTE EXECUTION CONSOLE'}}</div>
+					<h1 class="hero-title"><span class="accent-gradient">{{modeTitle || '命令执行输出'}}</span></h1>
+					<p class="hero-subtitle">{{runtimeEnv || 'TRSS Holographic Command Runner'}}</p>
+				</div>
+			</div>
+			<div class="hero-stats">
+				{{if duration}}
+				<div class="stat-card">
+					<span class="stat-label">ELAPSED</span>
+					<span class="stat-value">{{duration}}</span>
+				</div>
+				{{/if}}
+				{{if lineCount}}
+				<div class="stat-card">
+					<span class="stat-label">LINES</span>
+					<span class="stat-value">{{lineCount}}</span>
+				</div>
+				{{/if}}
+				<div class="stat-card">
+					<span class="stat-label">UTC+8</span>
+					<span class="stat-value">{{currentTime}}</span>
+				</div>
 			</div>
 		</section>
-		{{/if}}
-		<section class="terminal-section">
-			<h2 class="section-label">输出</h2>
-			<pre class="surface output">{{@Code}}</pre>
-		</section>
+
+		<!-- 终端主体 -->
+		<div class="holo-body">
+			{{if cmd}}
+			<section class="term-block">
+				<div class="block-head">
+					<span class="block-tag"><span class="tag-bar"></span>STDIN · COMMAND</span>
+					<span class="block-hint">INTERACTIVE STREAM</span>
+				</div>
+				<div class="surface-card cmd-surface">
+					<span class="cmd-prompt" aria-hidden="true">{{promptSymbol || '$'}}</span>
+					<div class="cmd-code hljs">{{if cmdHtml}}{{@cmdHtml}}{{else}}{{cmd}}{{/if}}</div>
+				</div>
+			</section>
+
+			<div class="stream-divider" aria-hidden="true">
+				<span class="stream-line"></span>
+				<span class="stream-node">◆</span>
+				<span class="stream-text">STDOUT / STDERR PIPELINE</span>
+				<span class="stream-node">◆</span>
+				<span class="stream-line"></span>
+			</div>
+			{{/if}}
+
+			<section class="term-block">
+				{{if !cmd}}
+				<div class="block-head">
+					<span class="block-tag"><span class="tag-bar"></span>STDOUT · TELEMETRY</span>
+					<span class="block-hint">ANSI STREAM</span>
+				</div>
+				{{/if}}
+				<div class="surface-card output-surface">
+					<div class="output-toolbar">
+						<div class="toolbar-title">
+							<span class="toolbar-led"></span>
+							<span>CONSOLE BUFFER</span>
+						</div>
+						<div class="toolbar-meta">UTF-8 · ANSI COLOR</div>
+					</div>
+					<pre class="output-stream hljs">{{@Code}}</pre>
+				</div>
+			</section>
+		</div>
+
+		<!-- 底部遥测栏 -->
+		<footer class="telemetry-footer">
+			<div class="telemetry-group">
+				<span class="telemetry-item">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+					</svg>
+					<span class="telemetry-brand">TRSS-PLUGIN</span>
+				</span>
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">OBSIDIAN CONSOLE</span>
+			</div>
+			<div class="telemetry-group">
+				<span class="telemetry-item">{{currentDate || 'MASTER'}}</span>
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">VERIFIED SESSION</span>
+			</div>
+		</footer>
 	</main>
 </body>
 </html>

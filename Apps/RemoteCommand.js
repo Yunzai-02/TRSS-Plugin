@@ -1,5 +1,6 @@
+import os from 'node:os'
 import puppeteer from '../../../lib/puppeteer/puppeteer.js'
-import config from '../Model/config.js'
+import { getBackground } from '../Model/config.js'
 import hljs from '@highlightjs/cdn-assets/highlight.min.js'
 import { AnsiUp } from 'ansi_up'
 const ansi_up = new AnsiUp()
@@ -22,12 +23,22 @@ if (process.platform == 'win32') {
 } else if (process.env.SHELL?.endsWith('/bash'))
 	prompt = (cmd) => [`"$0" -ic 'echo "\${PS1@P}"';${cmd}`, { shell: process.env.SHELL }]
 
-function codeTemplate() {
+let hostLabel = os.hostname()
+try {
+	hostLabel = `${os.userInfo().username}@${os.hostname()}`
+} catch {}
+
+async function codeTemplate(extra = {}) {
+	const now = new Date()
 	return {
 		tplFile,
 		htmlDir,
-		background: config.background || '',
-		currentTime: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false })
+		background: await getBackground(),
+		currentTime: now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false }),
+		currentDate: now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }),
+		hostLabel,
+		runtimeEnv: `${process.platform}/${process.arch} · Node ${process.version}`,
+		...extra
 	}
 }
 
@@ -107,7 +118,9 @@ export class RemoteCommand extends plugin {
 		const cmd = this.e.msg.replace('rjp', '').trim()
 
 		logger.mark(`[远程命令] 执行Js：${logger.blue(cmd)}`)
+		const startAt = Date.now()
 		const ret = await this.evalSync(cmd, (data) => Bot.Loging(data))
+		const duration = `${Date.now() - startAt}ms`
 		logger.mark(`[远程命令]\n${ret.stdout}\n${logger.red(ret.error?.stack)}`)
 
 		if (!ret.stdout && !ret.error) return this.reply('命令执行完成，没有返回值', true)
@@ -116,13 +129,26 @@ export class RemoteCommand extends plugin {
 		if (ret.stdout) Code.push(ret.stdout)
 		if (ret.error) Code.push(`错误：\n${Bot.Loging(ret.error)}`)
 
-		Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
-		const img = await puppeteer.screenshots('Code', {
-			...codeTemplate(),
+		const rawJoined = Code.join('\n\n')
+		const lineCount = rawJoined.split('\n').length
+		Code = await ansi_up.ansi_to_html(rawJoined)
+		const cmdHtml = hljs.getLanguage('javascript')
+			? hljs.highlight(cmd, { language: 'javascript' }).value
+			: hljs.highlightAuto(cmd).value
+		const img = await puppeteer.screenshots('Code', await codeTemplate({
+			mode: 'js',
+			modeTitle: 'JavaScript 运行时评估',
+			modeEyebrow: 'TRSS · V8 RUNTIME ENGINE',
+			modeBadge: 'JS · V8',
+			promptSymbol: '❯',
+			duration,
+			hasError: Boolean(ret.error),
+			lineCount,
+			cmdHtml,
 			Code,
 			multiPageHeight: 20000,
 			cmd
-		})
+		}))
 		return this.reply(img, true)
 	}
 
@@ -140,7 +166,9 @@ export class RemoteCommand extends plugin {
 	async ShellPic() {
 		if (!this.e.isMaster) return false
 		const cmd = this.e.msg.replace('rcp', '').trim()
+		const startAt = Date.now()
 		const ret = await Bot.exec(...prompt(cmd))
+		const duration = `${Date.now() - startAt}ms`
 
 		if (!ret.stdout && !ret.stderr && !ret.error) return this.reply('命令执行完成，没有返回值', true)
 
@@ -149,9 +177,24 @@ export class RemoteCommand extends plugin {
 		if (ret.error) Code.push(`远程命令错误：\n${Bot.Loging(ret.error)}`)
 		else if (ret.stderr) Code.push(`标准错误输出：\n${ret.stderr}`)
 
-		Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
-		Code = inspectCmd(hljs.highlight(cmd, { language: langCmd }).value, Code)
-		const img = await puppeteer.screenshot('Code', { ...codeTemplate(), Code, cmd })
+		const rawJoined = Code.join('\n\n')
+		const lineCount = rawJoined.split('\n').length
+		const cmdHtml = hljs.highlight(cmd, { language: langCmd }).value
+		Code = await ansi_up.ansi_to_html(rawJoined)
+		Code = inspectCmd(cmdHtml, Code)
+		const img = await puppeteer.screenshot('Code', await codeTemplate({
+			mode: 'shell',
+			modeTitle: '远程终端命令输出',
+			modeEyebrow: 'TRSS · REMOTE SHELL CONSOLE',
+			modeBadge: langCmd.toUpperCase(),
+			promptSymbol: process.platform === 'win32' ? 'PS>' : '$',
+			duration,
+			hasError: Boolean(ret.error),
+			lineCount,
+			cmdHtml,
+			Code,
+			cmd
+		}))
 		return this.reply(img, true)
 	}
 
@@ -159,22 +202,40 @@ export class RemoteCommand extends plugin {
 		const rets = [],
 			echo = /^[dmf]mp/.test(this.e.msg)
 		let Code = []
+		let hasError = false
+		const startAt = Date.now()
 		try {
 			for (const i of msg) {
 				const ret = await this.reply(i)
 				rets.push(ret)
 
 				if (echo) Code.push(`发送：${Bot.Loging(i)}\n返回：${Bot.Loging(ret)}`)
-				else if (ret?.error && (Array.isArray(ret.error) ? ret.error.length : true))
+				else if (ret?.error && (Array.isArray(ret.error) ? ret.error.length : true)) {
+					hasError = true
 					Code.push(`发送：${Bot.Loging(i)}\n错误：${Bot.Loging(ret.error)}`)
+				}
 			}
 		} catch (err) {
+			hasError = true
 			Code.push(`发送：${Bot.Loging(msg)}\n错误：${Bot.Loging(err)}`)
 		}
 
 		if (Code.length) {
-			Code = await ansi_up.ansi_to_html(Code.join('\n\n'))
-			const img = await puppeteer.screenshot('Code', { ...codeTemplate(), Code })
+			const duration = `${Date.now() - startAt}ms`
+			const rawJoined = Code.join('\n\n')
+			const lineCount = rawJoined.split('\n').length
+			Code = await ansi_up.ansi_to_html(rawJoined)
+			const img = await puppeteer.screenshot('Code', await codeTemplate({
+				mode: 'dispatch',
+				modeTitle: '消息投递遥测回显',
+				modeEyebrow: 'TRSS · MESSAGE DISPATCH TELEMETRY',
+				modeBadge: 'DISPATCH',
+				promptSymbol: '⚡',
+				duration,
+				hasError,
+				lineCount,
+				Code
+			}))
 			this.reply(img, true)
 		}
 		return rets

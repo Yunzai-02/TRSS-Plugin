@@ -7,15 +7,122 @@
 	<link rel="stylesheet" href="{{htmlDir}}SourceCode.css" />
 </head>
 <body {{if background}}class="custom-bg" style="background-image:url('{{background}}')"{{/if}}>
-	<main class="capture">
-		<header class="capture-header">
-			<div>
-				<div class="capture-brand">TRSS-Plugin</div>
-				<h1>源码查看</h1>
+	<main class="holo-shell">
+		<div class="holo-beam"></div>
+		<span class="corner-tick tl"></span>
+		<span class="corner-tick tr"></span>
+		<span class="corner-tick bl"></span>
+		<span class="corner-tick br"></span>
+
+		<!-- 顶部 IDE 窗口栏 -->
+		<header class="window-bar">
+			<div class="window-left">
+				<div class="traffic-lights">
+					<span class="traffic-dot close"></span>
+					<span class="traffic-dot minimize"></span>
+					<span class="traffic-dot expand"></span>
+				</div>
+				<span class="divider-v"></span>
+				<div class="window-breadcrumb">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<polyline points="16 18 22 12 16 6"></polyline>
+						<polyline points="8 6 2 12 8 18"></polyline>
+					</svg>
+					<span class="crumb-root">TRSS-IDE</span>
+					<span class="crumb-sep">/</span>
+					<span class="crumb-current">{{displayPath || fileName || 'SourceBuffer'}}</span>
+				</div>
 			</div>
-			<span class="capture-meta">{{if fileSuffix}}{{fileSuffix}} · {{/if}}起始行 {{lnStart}}</span>
+			<div class="window-right">
+				<span class="hud-pill accent">{{langLabel || fileSuffix || 'CODE'}}</span>
+				<span class="hud-pill live"><span class="pulse-dot"></span>INSPECT</span>
+			</div>
 		</header>
-		<div class="surface source hljs">{{@SourceCode}}</div>
+
+		<!-- 英雄文件信息横幅 -->
+		<section class="hero-banner">
+			<div class="hero-watermark">{{langLabel || 'CODE'}}</div>
+			<div class="hero-identity">
+				<div class="hero-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+						<polyline points="14 2 14 8 20 8"></polyline>
+						<line x1="10" y1="13" x2="8" y2="15"></line>
+						<line x1="8" y1="15" x2="10" y2="17"></line>
+						<line x1="14" y1="13" x2="16" y2="15"></line>
+						<line x1="16" y1="15" x2="14" y2="17"></line>
+					</svg>
+				</div>
+				<div class="hero-titles">
+					<div class="hero-eyebrow">TRSS · HOLOGRAPHIC CODE INSPECTOR</div>
+					<h1 class="hero-title"><span class="accent-gradient">{{fileName || '源码查看'}}</span></h1>
+					<p class="hero-subtitle">{{displayPath || 'Workspace Source Buffer'}}</p>
+				</div>
+			</div>
+			<div class="hero-stats">
+				<div class="stat-card">
+					<span class="stat-label">RANGE</span>
+					<span class="stat-value">L{{lnStart}}{{if lnEnd}}–{{lnEnd}}{{/if}}</span>
+				</div>
+				{{if totalLines}}
+				<div class="stat-card">
+					<span class="stat-label">TOTAL</span>
+					<span class="stat-value">{{totalLines}}L</span>
+				</div>
+				{{/if}}
+				{{if fileSize}}
+				<div class="stat-card">
+					<span class="stat-label">SIZE</span>
+					<span class="stat-value">{{fileSize}}</span>
+				</div>
+				{{/if}}
+			</div>
+		</section>
+
+		<!-- IDE 编辑器视窗 -->
+		<div class="holo-body">
+			<div class="surface-card editor-surface">
+				<div class="editor-tabbar">
+					<div class="editor-tab is-active">
+						<span class="tab-dot"></span>
+						<span class="tab-name">{{fileName || 'source'}}</span>
+						{{if fileSuffix}}<span class="tab-ext">.{{fileSuffix}}</span>{{/if}}
+					</div>
+					<div class="editor-meta">
+						<span>{{if isSliced}}SLICE BUFFER{{else}}FULL BUFFER{{/if}}</span>
+						<span class="meta-sep">·</span>
+						<span>UTF-8</span>
+					</div>
+				</div>
+				<div class="source-viewport hljs">{{@SourceCode}}</div>
+			</div>
+		</div>
+
+		<!-- 底部 IDE 遥测状态栏 -->
+		<footer class="telemetry-footer">
+			<div class="telemetry-group">
+				<span class="telemetry-item">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="6" y1="3" x2="6" y2="15"></line>
+						<circle cx="18" cy="6" r="3"></circle>
+						<circle cx="6" cy="18" r="3"></circle>
+						<path d="M18 9a9 9 0 0 1-9 9"></path>
+					</svg>
+					<span class="telemetry-brand">TRSS-PLUGIN</span>
+				</span>
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">LN {{lnStart}}{{if lnEnd}}–{{lnEnd}}{{/if}}</span>
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">SPACES: 4</span>
+			</div>
+			<div class="telemetry-group">
+				<span class="telemetry-item">SYNTAX: {{langLabel || fileSuffix || 'AUTO'}}</span>
+				{{if currentTime}}
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">{{currentTime}} UTC+8</span>
+				{{/if}}
+			</div>
+		</footer>
 	</main>
 </body>
 </html>

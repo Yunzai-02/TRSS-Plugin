@@ -1,102 +1,567 @@
 @font-face {
-	font-family: Consolas Local;
+	font-family: "Consolas Local";
 	src: url(../fonts/consola.ttf) format("truetype");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Consolas Local";
+	src: url(../fonts/consolab.ttf) format("truetype");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Consolas Local";
+	src: url(../fonts/consolai.ttf) format("truetype");
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Consolas Local";
+	src: url(../fonts/consolaz.ttf) format("truetype");
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Inconsolata Local";
+	src: url(../fonts/Inconsolata.ttf) format("truetype");
+	font-weight: 400 700;
+	font-style: normal;
 	font-display: swap;
 }
 
 :root {
 	color-scheme: dark;
-	--accent: #83d7b3;
-	--canvas: #141518;
-	--panel: #25262b;
-	--surface: #1b1c20;
-	--toolbar: #2b2d32;
-	--border: #393b43;
-	--text: #e8e9ed;
-	--muted: #adb1bd;
-	--inset: clamp(14px, 3vw, 22px);
-	--mono: "Consolas Local", Consolas, "Microsoft YaHei", monospace;
-	--sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+
+	/* 核心色彩令牌 — Obsidian Holographic Console */
+	--bg-void: #06080f;
+	--bg-canvas: #090c16;
+	--bg-shell: rgba(13, 17, 29, 0.88);
+	--bg-shell-solid: #0d111d;
+	--bg-header: rgba(18, 24, 41, 0.92);
+	--bg-surface: #0a0e19;
+	--bg-surface-alt: #101626;
+	--bg-elevated: #161e33;
+
+	/* 主题色（由子页面覆盖） */
+	--accent: #38bdf8;
+	--accent-secondary: #818cf8;
+	--accent-tertiary: #c084fc;
+	--accent-rgb: 56, 189, 248;
+	--accent-2-rgb: 129, 140, 248;
+
+	/* 语义状态色 */
+	--status-emerald: #34d399;
+	--status-amber: #fbbf24;
+	--status-rose: #fb7185;
+	--status-cyan: #22d3ee;
+
+	/* 文本层级 */
+	--text-strong: #f8fafc;
+	--text-primary: #e2e8f0;
+	--text-secondary: #94a3b8;
+	--text-muted: #64748b;
+	--text-faint: #475569;
+
+	/* 边框与高光 */
+	--border-hairline: rgba(148, 163, 184, 0.12);
+	--border-strong: rgba(148, 163, 184, 0.22);
+	--border-glow: rgba(var(--accent-rgb), 0.36);
+
+	/* 字体栈 */
+	--mono: "Consolas Local", "Inconsolata Local", Consolas, "JetBrains Mono", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", monospace;
+	--sans: "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+
+	/* 尺寸与圆角 */
+	--capture-width: 920px;
+	--radius-xl: 18px;
+	--radius-lg: 12px;
+	--radius-md: 8px;
+	--radius-sm: 6px;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html {
+	margin: 0;
+	padding: 0;
+	background: var(--bg-void);
+}
 
 body {
-	width: var(--capture-width, 880px);
-	max-width: 100%;
+	width: var(--capture-width);
+	min-width: var(--capture-width);
 	margin: 0;
-	padding: clamp(10px, 3vw, 24px);
-	background-color: var(--canvas);
-	color: var(--text);
-	font: 16px/1.6 var(--sans);
+	padding: 30px;
+	position: relative;
+	overflow: hidden;
+	color: var(--text-primary);
+	font: 15px/1.65 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	background-color: var(--bg-void);
+	background-image:
+		radial-gradient(640px 380px at 8% 0%, rgba(var(--accent-rgb), 0.17), transparent 68%),
+		radial-gradient(560px 360px at 94% 100%, rgba(var(--accent-2-rgb), 0.15), transparent 68%),
+		linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+		linear-gradient(180deg, #070a13 0%, #090d18 50%, #060810 100%);
+	background-size: auto, auto, 28px 28px, 28px 28px, auto;
 }
 
+/* 用户自定义背景壁纸（毛玻璃透底适配） */
 body.custom-bg {
-	background-position: center;
+	background-position: center 20%;
 	background-size: cover;
-	background-attachment: fixed;
+	background-repeat: no-repeat;
 }
 
-.capture {
-	padding: var(--inset);
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	background: var(--panel);
-	box-shadow: 0 12px 28px #0004;
+body.custom-bg::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 12% 8%, rgba(var(--accent-rgb), 0.16), transparent 58%),
+		linear-gradient(180deg, rgba(6, 8, 15, 0.14) 0%, rgba(6, 8, 15, 0.3) 100%);
+	pointer-events: none;
+	z-index: 0;
 }
 
-.capture-header {
+body.custom-bg .holo-shell {
+	background: rgba(10, 14, 26, 0.52);
+	backdrop-filter: blur(16px) saturate(165%);
+	border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.custom-bg .hero-banner {
+	background:
+		radial-gradient(360px 140px at 0% 0%, rgba(var(--accent-rgb), 0.14), transparent 75%),
+		linear-gradient(90deg, rgba(12, 18, 34, 0.34) 0%, rgba(12, 18, 34, 0.12) 100%);
+}
+
+body.custom-bg .stat-card {
+	background: rgba(8, 12, 22, 0.48);
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.custom-bg .surface-card {
+	background: rgba(7, 10, 19, 0.58);
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.custom-bg .telemetry-footer {
+	background: rgba(6, 9, 17, 0.46);
+}
+
+/* 外层全息机甲窗口 */
+.holo-shell {
+	position: relative;
+	z-index: 1;
+	border-radius: var(--radius-xl);
+	background: var(--bg-shell);
+	backdrop-filter: blur(20px) saturate(150%);
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	box-shadow:
+		0 24px 60px -12px rgba(0, 0, 0, 0.78),
+		0 0 0 1px rgba(var(--accent-rgb), 0.14),
+		0 0 42px -10px rgba(var(--accent-rgb), 0.22),
+		inset 0 1px 0 rgba(255, 255, 255, 0.12);
+	overflow: hidden;
+}
+
+/* 顶部极光能量条 */
+.holo-beam {
+	height: 3px;
+	width: 100%;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--accent) 22%,
+		var(--accent-secondary) 55%,
+		var(--accent-tertiary) 82%,
+		transparent 100%
+	);
+	box-shadow: 0 1px 14px rgba(var(--accent-rgb), 0.65);
+}
+
+/* 四角战术准星装饰 */
+.corner-tick {
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	pointer-events: none;
+	z-index: 5;
+	opacity: 0.45;
+}
+.corner-tick.tl {
+	top: 6px;
+	left: 6px;
+	border-top: 1.5px solid var(--accent);
+	border-left: 1.5px solid var(--accent);
+	border-top-left-radius: 6px;
+}
+.corner-tick.tr {
+	top: 6px;
+	right: 6px;
+	border-top: 1.5px solid var(--accent-secondary);
+	border-right: 1.5px solid var(--accent-secondary);
+	border-top-right-radius: 6px;
+}
+.corner-tick.bl {
+	bottom: 6px;
+	left: 6px;
+	border-bottom: 1.5px solid var(--accent-secondary);
+	border-left: 1.5px solid var(--accent-secondary);
+	border-bottom-left-radius: 6px;
+}
+.corner-tick.br {
+	bottom: 6px;
+	right: 6px;
+	border-bottom: 1.5px solid var(--accent);
+	border-right: 1.5px solid var(--accent);
+	border-bottom-right-radius: 6px;
+}
+
+/* 顶部窗口栏（macOS + Sci-Fi HUD） */
+.window-bar {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px 16px;
-	margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) var(--inset);
-	padding: 0 var(--inset);
-	border-bottom: 1px solid var(--border);
-	border-radius: 9px 9px 0 0;
-	background: var(--toolbar);
+	gap: 16px;
+	padding: 13px 22px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 100%);
+	border-bottom: 1px solid var(--border-hairline);
 }
 
-.capture-header > div {
+.window-left {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	column-gap: 14px;
-}
-
-.capture-brand, .capture-meta, .section-label {
-	color: var(--muted);
-	font: 13px/1.5 var(--mono);
-}
-
-.capture-header h1 {
-	margin: 0;
-	padding: 10px 12px 9px;
-	border-bottom: 2px solid var(--accent);
-	background: var(--panel);
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 1.4;
-}
-
-.capture-meta {
-	max-width: 100%;
-	padding: 6px 0;
-	overflow-wrap: anywhere;
-}
-
-.surface {
+	gap: 14px;
 	min-width: 0;
-	border: 1px solid var(--border);
-	border-radius: 6px;
-	background: var(--surface);
 }
 
-pre, code { font-family: var(--mono); }
-pre { margin: 0; }
-pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.traffic-lights {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	flex-shrink: 0;
+}
 
-@media (max-width: 420px) {
-	.capture-header { gap: 2px 12px; }
+.traffic-dot {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	position: relative;
+}
+.traffic-dot.close {
+	background: linear-gradient(135deg, #ff6b6b, #ee5253);
+	box-shadow: 0 0 8px rgba(255, 107, 107, 0.45);
+}
+.traffic-dot.minimize {
+	background: linear-gradient(135deg, #feca57, #ff9f43);
+	box-shadow: 0 0 8px rgba(254, 202, 87, 0.4);
+}
+.traffic-dot.expand {
+	background: linear-gradient(135deg, #1dd1a1, #10ac84);
+	box-shadow: 0 0 8px rgba(29, 209, 161, 0.45);
+}
+
+.divider-v {
+	width: 1px;
+	height: 16px;
+	background: var(--border-strong);
+	flex-shrink: 0;
+}
+
+.window-breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: 600 12.5px/1 var(--mono);
+	color: var(--text-secondary);
+	letter-spacing: 0.4px;
+	min-width: 0;
+}
+
+.window-breadcrumb svg {
+	width: 14px;
+	height: 14px;
+	color: var(--accent);
+	flex-shrink: 0;
+}
+
+.window-breadcrumb .crumb-root {
+	color: var(--text-muted);
+}
+
+.window-breadcrumb .crumb-sep {
+	color: var(--text-faint);
+}
+
+.window-breadcrumb .crumb-current {
+	color: var(--text-strong);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.window-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+}
+
+/* 胶囊徽章系统 */
+.hud-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font: 600 11px/1.2 var(--mono);
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid var(--border-hairline);
+	color: var(--text-secondary);
+	white-space: nowrap;
+}
+
+.hud-pill.accent {
+	background: rgba(var(--accent-rgb), 0.12);
+	border-color: rgba(var(--accent-rgb), 0.34);
+	color: var(--accent);
+	box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.16);
+}
+
+.hud-pill.live {
+	background: rgba(52, 211, 153, 0.11);
+	border-color: rgba(52, 211, 153, 0.32);
+	color: var(--status-emerald);
+}
+
+.hud-pill.error {
+	background: rgba(251, 113, 133, 0.13);
+	border-color: rgba(251, 113, 133, 0.38);
+	color: var(--status-rose);
+}
+
+.pulse-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 0 0 8px currentColor;
+}
+
+/* 英雄标题横幅区 */
+.hero-banner {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 20px 24px;
+	border-bottom: 1px solid var(--border-hairline);
+	background:
+		radial-gradient(360px 140px at 0% 0%, rgba(var(--accent-rgb), 0.11), transparent 75%),
+		linear-gradient(90deg, rgba(15, 23, 42, 0.6) 0%, rgba(15, 23, 42, 0.2) 100%);
+	overflow: hidden;
+}
+
+.hero-watermark {
+	position: absolute;
+	right: 22px;
+	top: 50%;
+	transform: translateY(-50%);
+	font: 900 italic 66px/1 var(--mono);
+	letter-spacing: -2px;
+	color: transparent;
+	-webkit-text-stroke: 1px rgba(var(--accent-rgb), 0.11);
+	user-select: none;
+	pointer-events: none;
+	z-index: 0;
+}
+
+.hero-identity {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	min-width: 0;
+}
+
+.hero-icon {
+	width: 46px;
+	height: 46px;
+	border-radius: 13px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-2-rgb), 0.14) 100%);
+	border: 1px solid rgba(var(--accent-rgb), 0.42);
+	box-shadow:
+		0 8px 20px -4px rgba(var(--accent-rgb), 0.28),
+		inset 0 1px 0 rgba(255, 255, 255, 0.22);
+	color: var(--accent);
+}
+
+.hero-icon svg {
+	width: 23px;
+	height: 23px;
+}
+
+.hero-titles {
+	min-width: 0;
+}
+
+.hero-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: 700 10.5px/1.2 var(--mono);
+	letter-spacing: 2.2px;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin-bottom: 5px;
+}
+
+.hero-title {
+	margin: 0;
+	font: 700 20px/1.25 var(--sans);
+	color: var(--text-strong);
+	letter-spacing: 0.2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hero-title span.accent-gradient {
+	background: linear-gradient(120deg, var(--text-strong) 15%, var(--accent) 65%, var(--accent-secondary) 100%);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+.hero-subtitle {
+	margin: 3px 0 0;
+	font: 400 12px/1.4 var(--mono);
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hero-stats {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+.stat-card {
+	padding: 8px 13px;
+	border-radius: var(--radius-md);
+	background: rgba(9, 13, 24, 0.68);
+	border: 1px solid var(--border-hairline);
+	text-align: right;
+}
+
+.stat-label {
+	display: block;
+	font: 600 9.5px/1.2 var(--mono);
+	letter-spacing: 1.4px;
+	text-transform: uppercase;
+	color: var(--text-muted);
+	margin-bottom: 3px;
+}
+
+.stat-value {
+	display: block;
+	font: 700 13.5px/1.2 var(--mono);
+	color: var(--text-strong);
+}
+
+/* 主体内容容器 */
+.holo-body {
+	padding: 22px 24px;
+}
+
+/* 内部深邃代码/内容面板 */
+.surface-card {
+	position: relative;
+	border-radius: var(--radius-lg);
+	background: var(--bg-surface);
+	border: 1px solid var(--border-hairline);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+	overflow: hidden;
+}
+
+/* 底部 IDE 状态遥测栏 */
+.telemetry-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 11px 22px;
+	background: rgba(6, 9, 17, 0.78);
+	border-top: 1px solid var(--border-hairline);
+	font: 500 11.5px/1.3 var(--mono);
+	color: var(--text-muted);
+}
+
+.telemetry-group {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.telemetry-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.telemetry-item svg {
+	width: 13px;
+	height: 13px;
+	color: var(--accent);
+	opacity: 0.9;
+}
+
+.telemetry-sep {
+	color: var(--text-faint);
+}
+
+.telemetry-brand {
+	font-weight: 700;
+	background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+pre, code {
+	font-family: var(--mono);
+}
+
+pre {
+	margin: 0;
 }

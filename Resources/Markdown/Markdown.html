@@ -7,15 +7,110 @@
 	<link rel="stylesheet" href="{{htmlDir}}Markdown.css" />
 </head>
 <body {{if background}}class="custom-bg" style="background-image:url('{{background}}')"{{/if}}>
-	<main class="capture">
-		<header class="capture-header">
-			<div>
-				<div class="capture-brand">TRSS-Plugin</div>
-				<h1>Markdown 预览</h1>
+	<main class="holo-shell">
+		<div class="holo-beam"></div>
+		<span class="corner-tick tl"></span>
+		<span class="corner-tick tr"></span>
+		<span class="corner-tick bl"></span>
+		<span class="corner-tick br"></span>
+
+		<!-- 顶部文档阅读器窗口栏 -->
+		<header class="window-bar">
+			<div class="window-left">
+				<div class="traffic-lights">
+					<span class="traffic-dot close"></span>
+					<span class="traffic-dot minimize"></span>
+					<span class="traffic-dot expand"></span>
+				</div>
+				<span class="divider-v"></span>
+				<div class="window-breadcrumb">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+						<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+					</svg>
+					<span class="crumb-root">TRSS-DOCS</span>
+					<span class="crumb-sep">/</span>
+					<span class="crumb-current">{{displayPath || fileName || 'Document.md'}}</span>
+				</div>
 			</div>
-			<time class="capture-meta">{{date}}</time>
+			<div class="window-right">
+				<span class="hud-pill accent">MARKDOWN</span>
+				<span class="hud-pill live"><span class="pulse-dot"></span>RENDERED</span>
+			</div>
 		</header>
-		<article class="surface markdown-body">{{@Markdown}}</article>
+
+		<!-- 英雄文档信息横幅 -->
+		<section class="hero-banner">
+			<div class="hero-watermark">DOCS</div>
+			<div class="hero-identity">
+				<div class="hero-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+						<polyline points="14 2 14 8 20 8"></polyline>
+						<line x1="16" y1="13" x2="8" y2="13"></line>
+						<line x1="16" y1="17" x2="8" y2="17"></line>
+						<line x1="10" y1="9" x2="8" y2="9"></line>
+					</svg>
+				</div>
+				<div class="hero-titles">
+					<div class="hero-eyebrow">TRSS · HYPER-DOCUMENTATION ENGINE</div>
+					<h1 class="hero-title"><span class="accent-gradient">{{fileName || 'Markdown 文档预览'}}</span></h1>
+					<p class="hero-subtitle">{{displayPath || 'Structured Markdown Document'}}</p>
+				</div>
+			</div>
+			<div class="hero-stats">
+				{{if charCount}}
+				<div class="stat-card">
+					<span class="stat-label">CHARS</span>
+					<span class="stat-value">{{charCount}}</span>
+				</div>
+				{{/if}}
+				{{if readMins}}
+				<div class="stat-card">
+					<span class="stat-label">READ</span>
+					<span class="stat-value">~{{readMins}}m</span>
+				</div>
+				{{/if}}
+				<div class="stat-card">
+					<span class="stat-label">DATE</span>
+					<span class="stat-value">{{date}}</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- 文档正文 -->
+		<div class="holo-body">
+			<div class="surface-card doc-surface">
+				<article class="markdown-body">{{@Markdown}}</article>
+			</div>
+		</div>
+
+		<!-- 底部遥测栏 -->
+		<footer class="telemetry-footer">
+			<div class="telemetry-group">
+				<span class="telemetry-item">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+						<polyline points="2 17 12 22 22 17"></polyline>
+						<polyline points="2 12 12 17 22 12"></polyline>
+					</svg>
+					<span class="telemetry-brand">TRSS-PLUGIN</span>
+				</span>
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">MARKDOWN-IT ENGINE</span>
+				{{if fileSize}}
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">{{fileSize}}</span>
+				{{/if}}
+			</div>
+			<div class="telemetry-group">
+				<span class="telemetry-item">{{date}}</span>
+				{{if currentTime}}
+				<span class="telemetry-sep">·</span>
+				<span class="telemetry-item">{{currentTime}} UTC+8</span>
+				{{/if}}
+			</div>
+		</footer>
 	</main>
 </body>
 </html>
